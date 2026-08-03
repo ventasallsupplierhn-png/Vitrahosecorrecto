@@ -2,12 +2,11 @@
    Permite que la aplicación abra sin internet.
    IMPORTANTE: al publicar una versión nueva, cambie CACHE_VERSION. */
 
-const CACHE_VERSION = 'vitra-v7.0.0';
+const CACHE_VERSION = 'vitra-v7.2.0';
 const ARCHIVOS = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './assets/logo.png',
   './assets/icon-192.png',
   './assets/icon-512.png',
   './assets/apple-touch-icon.png'
@@ -16,7 +15,7 @@ const ARCHIVOS = [
 self.addEventListener('install', evento => {
   evento.waitUntil(
     caches.open(CACHE_VERSION)
-      .then(cache => cache.addAll(ARCHIVOS))
+      .then(cache => Promise.all(ARCHIVOS.map(a => cache.add(a).catch(() => null))))
       .then(() => self.skipWaiting())
       .catch(() => self.skipWaiting())
   );

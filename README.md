@@ -15,7 +15,6 @@ con Google Sheets a través de Google Apps Script.
 ├── sw.js                      ← hace que abra sin internet
 ├── .nojekyll                  ← necesario para GitHub Pages
 ├── assets/
-│   ├── logo.png               ← logo (antes iba incrustado, pesaba 2.3 MB)
 │   ├── icon-192.png
 │   ├── icon-512.png
 │   └── apple-touch-icon.png
@@ -87,7 +86,30 @@ Abra la dirección en Chrome (Android) o Safari (iPhone) y use
    - Quién tiene acceso: **Cualquier persona**  ← indispensable
 7. Copie la **URL de la aplicación web** (termina en `/exec`).
 
-### Conectar la aplicación
+### Conectar la aplicación (se hace UNA sola vez, en el código)
+
+Abra `index.html` con el Bloc de notas. En las primeras líneas del bloque
+`<script>` está esto:
+
+```js
+const AJUSTES_FABRICA = {
+  apiUrl  : "",        // ← pegue aquí la URL que termina en /exec
+  usuario : "admin",
+  pin     : "1234",
+  autoLogin: true
+};
+```
+
+Pegue la URL entre las comillas, guarde y suba ese `index.html` a GitHub.
+Desde ese momento la app entra sola: el usuario final no ve la pantalla de
+conexión ni tiene que escribir nada.
+
+> El repositorio de GitHub Pages es público, de modo que el PIN escrito ahí
+> puede ser leído por alguien que revise el código. Use una cuenta de uso común
+> (`ventas`) y reserve el PIN de `admin` para usted. Si prefiere que cada
+> persona escriba su PIN, deje `pin: ""` y aparecerá la pantalla de acceso.
+
+### Conexión manual (solo si dejó `apiUrl` vacío)
 
 En la app ▸ **⚙ Configuración**:
 
@@ -136,8 +158,14 @@ sincronizar. Los precios de materiales se administran en la hoja **MATERIALES**.
 
 **Correcciones**
 
-- El logo iba incrustado dos veces en base64 (2.3 MB). Ahora es un archivo de
-  140 KB: la página carga alrededor de 15 veces más rápido en celular.
+- El logo iba incrustado dos veces en base64 (2.3 MB) y no aparecía en el PDF.
+  Ahora va una sola vez y optimizado (89 KB): se ve siempre, también sin internet
+  y aunque la carpeta `assets` no se haya subido.
+- En el encabezado y en la cotización el logo va a la izquierda y los datos de la
+  empresa a la derecha, también al imprimir desde el celular.
+- Al imprimir, el navegador ya no titula la hoja «Cálculo de Presupuesto»: usa
+  «Cotizacion COT-2026-0001 - Cliente», que es además el nombre que propone al
+  guardar el PDF. El pie del documento lleva fecha y hora.
 - El PDF y el historial abrían ventanas emergentes, que los navegadores de celular
   bloquean. Ahora la cotización se muestra dentro de la misma pantalla y se imprime
   desde ahí.
@@ -187,7 +215,6 @@ vieja guardada en caché.
 | «Sin conexión con el servidor» | URL mal copiada (debe terminar en `/exec`) o no hay internet. |
 | Cambié el código del Apps Script y no se refleja | Cada cambio requiere **Implementar ▸ Administrar implementaciones ▸ ✏️ ▸ Versión: Nueva**. |
 | El celular muestra la versión anterior | No se cambió `CACHE_VERSION` en `sw.js`. |
-| No aparece el logo | La carpeta `assets` no se subió o quedó en otro nivel. |
 | Un vendedor no ve una cotización | Fue creada por otro usuario. Solo el rol `admin` ve todas. |
 
 ---
