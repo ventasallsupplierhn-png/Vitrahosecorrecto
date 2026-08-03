@@ -1,0 +1,1392 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0b4a93">
+<meta name="description" content="Cálculo de presupuestos y cotizaciones - Vitra House Vidriería">
+<title>Vitra House · Cálculo de Presupuesto</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Vitra House">
+<style>
+/* ══════════ TOKENS ══════════ */
+:root{
+  --blue:#0b4a93;--blue-dark:#082f63;--blue-soft:#dceeff;--sky:#1678e8;
+  --orange:#ff7300;--green:#159447;--red:#d92027;--amber:#b06a00;
+  --border:#cfdae7;--line:#e3ebf4;--text:#10213a;--muted:#62758c;
+  --radius:14px;--shadow:0 8px 24px rgba(11,74,147,.09);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Segoe UI",Arial,Helvetica,sans-serif;color:var(--text);
+  background:linear-gradient(180deg,#eef7ff 0,#fff 28%,#f4f8fc 100%);min-height:100vh}
+button,input,select,textarea{font-family:inherit;touch-action:manipulation}
+button{border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;font-size:14px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #7fb6ff;outline-offset:1px}
+.app{max-width:1180px;margin:0 auto;padding:0 18px 40px}
+
+/* ══════════ ENCABEZADO ══════════ */
+.hero{position:relative;display:grid;grid-template-columns:270px 1fr 290px;align-items:center;gap:25px;
+  min-height:180px;padding:18px 28px;margin:0 -18px 18px;
+  background:linear-gradient(110deg,#fff 0%,#f3f9ff 56%,#dceeff 100%);
+  border-bottom:1px solid #c8d9ea;box-shadow:0 8px 24px rgba(6,55,106,.12);overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;width:180px;height:30px;background:var(--orange);transform:rotate(-48deg)}
+.hero::before{left:-70px;top:26px}
+.hero::after{right:-70px;bottom:18px;background:var(--blue)}
+.logo-wrap img{width:240px;max-height:140px;object-fit:contain;display:block}
+.hero-title{text-align:center;position:relative}
+.hero-title h1{margin:0;color:var(--blue-dark);font-size:34px;font-style:italic;line-height:1.1}
+.hero-title p{margin:8px 0 0;font-size:19px;color:#1a3760;font-style:italic}
+.contact{border-left:1px solid #b9c9da;padding-left:24px;line-height:1.6;font-size:13.5px;position:relative}
+.contact strong{color:var(--blue-dark)}
+
+/* ══════════ BARRA DE ESTADO ══════════ */
+.statusbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px;padding:10px 14px;
+  background:#fff;border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:7px 13px;border-radius:999px;font-weight:700;font-size:13px;white-space:nowrap}
+.chip-off{background:#eef1f5;color:#54657a}
+.chip-on{background:#e3f7ea;color:#0e6b34}
+.chip-warn{background:#fff2df;color:var(--amber)}
+.chip-err{background:#ffe9e9;color:var(--red)}
+.statusbar .spacer{flex:1}
+.btn-ghost{background:#fff;border:1.5px solid var(--border);color:#33495f}
+.btn-outline{background:#fff;border:2px solid var(--sky);color:#0b5fb8}
+.btn-red-outline{background:#fff;border:2px solid #ed3a3f;color:var(--red)}
+
+/* ══════════ TARJETAS ══════════ */
+.card{background:#fff;border:1px solid var(--border);border-radius:18px;padding:20px;box-shadow:var(--shadow);margin-bottom:18px}
+.section-title{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:800;margin:0 0 18px}
+.section-icon{width:32px;height:32px;border-radius:9px;display:grid;place-items:center;background:var(--blue-dark);color:#fff;font-size:16px;flex:none}
+.card-head{display:flex;justify-content:space-between;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.card-head .section-title{margin-bottom:12px}
+
+/* ══════════ FORMULARIO ══════════ */
+.form-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.field label{display:block;font-weight:700;margin-bottom:6px;font-size:13.5px}
+.field input,.field select,.field textarea{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:9px;font-size:15px;outline:none;background:#fff;color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:var(--sky)}
+.field .hint{font-size:12px;color:var(--muted);margin-top:4px}
+.field .hint.bad{color:var(--red);font-weight:700}
+.readonly{background:#f3f7fb!important;font-weight:800;color:var(--blue-dark)}
+.measure-row{display:grid;grid-template-columns:390px 1fr;gap:22px;align-items:center;margin-top:18px}
+.measure-box{display:flex;gap:26px;align-items:center;border:1px solid var(--border);border-radius:12px;padding:12px 16px}
+.measure-box label{font-weight:700;cursor:pointer}
+.info-note{background:var(--blue-soft);border-radius:10px;padding:12px 16px;color:#0d3f7d;font-size:14px}
+
+/* ══════════ TABLA ══════════ */
+.toolbar{display:flex;justify-content:flex-end;gap:9px;flex-wrap:wrap}
+.table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:12px;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;min-width:980px}
+th{background:linear-gradient(180deg,#123a72,#082f63);color:#fff;padding:12px 8px;text-align:center;font-size:13.5px;font-weight:700}
+td{padding:8px;border-bottom:1px solid var(--line);text-align:center;background:#fff;font-size:14px}
+tbody tr:last-child td{border-bottom:0}
+.item-input{width:100%;padding:9px 10px;border:1px solid var(--border);border-radius:8px;font-size:14px;text-align:center}
+.description-input{min-width:210px;text-align:left}
+select.item-input{min-width:150px;text-align:left}
+td.result{font-weight:700}
+td.total{color:var(--blue-dark)}
+.remove{background:#fff;border:1px solid #ffb3b5;color:var(--red);padding:8px 11px}
+.remove:hover{background:#fff2f2}
+.row-number{color:var(--muted);font-weight:700;width:38px}
+
+/* ══════════ RESUMEN ══════════ */
+.total-panel{display:flex;justify-content:flex-end;margin-top:16px}
+.summary-box{width:440px;max-width:100%;border:2px solid #1976d2;border-radius:13px;overflow:hidden;background:#fff}
+.summary-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 16px;border-bottom:1px solid #d7e2ee;font-weight:700}
+.summary-row:last-child{border-bottom:0}
+.summary-row.muted{color:var(--muted);font-weight:600;font-size:13.5px}
+.discount-input{width:100px;padding:8px;border:1px solid #aebfd1;border-radius:8px;text-align:right;font-size:15px;font-weight:700}
+select.discount-input{text-align:left;width:110px}
+.total-final{background:linear-gradient(135deg,#0b4a93,#082f63);color:#fff;font-size:17px}
+.total-final-value{font-size:21px}
+.formula{margin-top:16px;padding:12px;text-align:center;background:#d8ecff;border-radius:11px;font-weight:700;font-size:14px}
+.status{text-align:right;color:var(--muted);font-size:13px;margin-top:9px}
+
+/* ══════════ ACCIONES ══════════ */
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0 20px}
+.actions button{font-size:16px;padding:15px;color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.13)}
+.save{background:linear-gradient(135deg,#1da85a,#087b3d)}
+.new{background:linear-gradient(135deg,#1b78ef,#0056bf)}
+.pdf{background:linear-gradient(135deg,#9245d8,#6421ad)}
+.excel{background:linear-gradient(135deg,#12a05f,#0a6b3f)}
+
+/* ══════════ LISTA GUARDADOS ══════════ */
+.filters{display:grid;grid-template-columns:1fr 190px;gap:10px;margin-bottom:14px}
+.filters input,.filters select{padding:11px 12px;border:1px solid var(--border);border-radius:9px;font-size:15px;width:100%}
+.action-small{padding:7px 10px;margin:2px;font-size:12.5px}
+.detail{background:#fff;border:1px solid var(--sky);color:#0b5fb8}
+.edit{background:#fff;border:1px solid var(--orange);color:#db6500}
+.dup{background:#fff;border:1px solid #8b5cf6;color:#6d28d9}
+.del{background:#fff;border:1px solid #ffb3b5;color:var(--red)}
+.badge-estado{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.e-Borrador{background:#eef1f5;color:#54657a}
+.e-Enviada{background:#e0efff;color:#0b5fb8}
+.e-Aprobada{background:#e3f7ea;color:#0e6b34}
+.e-Rechazada{background:#ffe9e9;color:var(--red)}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.dot-sync{background:var(--green)}
+.dot-pend{background:var(--orange)}
+.footer-badges{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.badge{padding:14px;border-radius:14px;background:#e8f2fb;text-align:center;font-weight:700;font-size:13.5px}
+.credits{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px;line-height:1.7}
+
+/* ══════════ MODALES ══════════ */
+.modal{position:fixed;inset:0;background:rgba(8,29,58,.55);display:none;align-items:flex-start;justify-content:center;
+  padding:24px 14px;overflow-y:auto;z-index:50;-webkit-overflow-scrolling:touch}
+.modal.open{display:flex}
+.modal-box{background:#fff;border-radius:16px;width:100%;max-width:760px;box-shadow:0 24px 60px rgba(0,0,0,.3);overflow:hidden;margin:auto}
+.modal-box.sm{max-width:520px}
+.modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 20px;background:var(--blue-dark);color:#fff}
+.modal-head h3{margin:0;font-size:18px}
+.modal-head button{background:rgba(255,255,255,.15);color:#fff;padding:7px 12px}
+.modal-body{padding:20px;max-height:70vh;overflow-y:auto}
+.modal-foot{display:flex;justify-content:flex-end;gap:10px;padding:14px 20px;border-top:1px solid var(--line);background:#f7fafd;flex-wrap:wrap}
+.stack{display:grid;gap:14px}
+.mat-row{display:grid;grid-template-columns:1fr 130px 44px;gap:8px;align-items:center}
+.mat-row input{padding:10px;border:1px solid var(--border);border-radius:8px;font-size:14px;width:100%}
+.alerta{padding:12px 14px;border-radius:10px;font-size:14px;font-weight:600;display:none}
+.alerta.show{display:block}
+.alerta.err{background:#ffe9e9;color:#a3161c}
+.alerta.ok{background:#e3f7ea;color:#0e6b34}
+
+/* ══════════ TOAST ══════════ */
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(140%);
+  background:#0d2a4d;color:#fff;padding:13px 22px;border-radius:999px;font-weight:700;font-size:14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:80;transition:transform .28s ease;max-width:92vw;text-align:center}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.err{background:#8c1218}
+#toast.ok{background:#0e6b34}
+
+/* ══════════ DOCUMENTO / COTIZACIÓN ══════════ */
+.doc{font-family:Arial,Helvetica,sans-serif;color:#10213a;background:#fff;padding:6px 4px}
+.doc-head{display:flex;justify-content:space-between;align-items:flex-start;gap:26px;border-bottom:3px solid var(--blue);padding-bottom:12px;margin-bottom:14px}
+.doc-head img{width:250px;max-width:45%;object-fit:contain}
+.doc-emp{text-align:right;line-height:1.5;font-size:13px}
+.doc-emp h1{margin:0 0 5px;color:var(--blue);font-size:22px}
+.doc-meta{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:14px;font-size:13.5px}
+.doc-meta .box{border:1px solid #b9c9da;border-radius:8px;padding:10px 12px;line-height:1.65}
+.doc-meta .box h4{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
+.doc table{width:100%;border-collapse:collapse;min-width:0;font-size:13px}
+.doc th,.doc td{border:1px solid #b9c9da;padding:7px 8px;text-align:center}
+.doc th{background:var(--blue);color:#fff;font-size:12.5px}
+.doc td.l{text-align:left}
+.doc td.r{text-align:right}
+.doc tfoot td{font-weight:bold;background:#edf5ff}
+.doc tfoot tr.final td{font-size:15px;background:#d9eaff}
+.doc-letras{margin-top:10px;font-size:12.5px;background:#f3f8ff;border-left:4px solid var(--blue);padding:9px 12px}
+.doc-cond{margin-top:14px;font-size:12px;line-height:1.6;color:#33495f;white-space:pre-line}
+.doc-firma{margin-top:56px;text-align:center}
+.doc-firma .line{width:250px;border-top:1px solid #333;margin:0 auto 6px}
+.doc-firma .t{font-weight:bold;font-size:13px}
+.doc-firma .n{font-size:12.5px;margin-top:3px}
+.doc-pie{margin-top:26px;text-align:center;font-size:11px;color:#7c8ea1;border-top:1px solid #dfe7f0;padding-top:8px}
+
+/* ══════════ RESPONSIVO ══════════ */
+@media(max-width:950px){
+  .hero{grid-template-columns:1fr;text-align:center;gap:14px}
+  .contact{border-left:0;padding-left:0}
+  .logo-wrap img{margin:0 auto}
+  .form-grid{grid-template-columns:repeat(2,1fr)}
+  .measure-row{grid-template-columns:1fr}
+  .actions,.footer-badges{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:760px){
+  body{background:#f4f8fc}
+  .app{padding:0 10px 30px}
+  .hero{margin:0 -10px 14px;padding:16px 12px;min-height:auto}
+  .logo-wrap img{width:min(220px,70vw);max-height:105px}
+  .hero-title h1{font-size:25px}.hero-title p{font-size:16px}
+  .contact{font-size:13px}
+  .card{padding:15px;border-radius:14px;margin-bottom:14px}
+  .section-title{font-size:19px}
+  .form-grid{grid-template-columns:1fr;gap:12px}
+  .field input,.field select,.item-input,.discount-input,.filters input,.filters select{font-size:16px;min-height:46px}
+  .measure-box{display:grid;gap:10px}
+  .toolbar{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  button{min-height:46px}
+  .filters{grid-template-columns:1fr}
+  .table-wrap{box-shadow:inset -14px 0 18px -20px #000}
+  .summary-box{width:100%}
+  .actions{grid-template-columns:1fr 1fr;gap:10px}
+  .actions button{padding:13px 8px;font-size:14px}
+  .footer-badges{grid-template-columns:1fr 1fr;gap:8px}
+  .badge{padding:11px 8px;font-size:12.5px}
+  .status{text-align:center}
+  .modal-body{max-height:none;padding:16px}
+  .modal{padding:12px 8px}
+  .doc-meta{grid-template-columns:1fr}
+  .doc-head{flex-direction:column;align-items:center;text-align:center}
+  .doc-emp{text-align:center}
+}
+@media(max-width:430px){
+  .toolbar,.actions,.footer-badges{grid-template-columns:1fr}
+  .hero-title h1{font-size:22px}
+  .summary-row{font-size:14px;padding:10px 12px}
+  .mat-row{grid-template-columns:1fr 100px 42px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ══════════ IMPRESIÓN ══════════ */
+@page{size:letter;margin:12mm}
+@media print{
+  body{background:#fff}
+  .app,#toast,#modalConfig,#modalLogin{display:none!important}
+  #modalDoc{position:static!important;display:block!important;background:#fff;padding:0;overflow:visible;inset:auto}
+  #modalDoc .modal-box{max-width:none;box-shadow:none;border-radius:0;margin:0}
+  #modalDoc .modal-head,#modalDoc .modal-foot{display:none!important}
+  #modalDoc .modal-body{max-height:none;overflow:visible;padding:0}
+  .doc{padding:0}
+  .doc table{page-break-inside:auto}
+  .doc tr{page-break-inside:avoid}
+  .doc-firma{page-break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="hero">
+    <div class="logo-wrap"><img src="assets/logo.png" alt="Vitra House Vidriería"></div>
+    <div class="hero-title">
+      <h1>Cálculo de Presupuesto</h1>
+      <p>Tu proyecto, con la mejor calidad</p>
+    </div>
+    <div class="contact">
+      <div>☎ <strong>Teléfono:</strong> <span id="empTel">8991-5330</span></div>
+      <div>✉ <strong>Correo:</strong> <span id="empCorreo">yassertt@hotmail.com</span></div>
+      <div>👤 <strong>Gerente General:</strong><br><span id="empGerente">Yasser Henry Tinoco</span></div>
+      <div>▣ <strong>RTN:</strong> <span id="empRtn">03011982024070</span></div>
+    </div>
+  </header>
+
+  <!-- ESTADO / NUBE -->
+  <div class="statusbar">
+    <span class="chip chip-off" id="chipNube">◉ Solo este dispositivo</span>
+    <span class="chip chip-warn" id="chipPend" style="display:none">⏳ <span id="pendCount">0</span> por sincronizar</span>
+    <span class="spacer"></span>
+    <button class="btn-outline" id="btnSync">⟳ Sincronizar</button>
+    <button class="btn-ghost" id="btnConfig">⚙ Configuración</button>
+  </div>
+
+  <!-- INFORMACIÓN DEL PROYECTO -->
+  <section class="card">
+    <h2 class="section-title"><span class="section-icon">▤</span>Información del Proyecto</h2>
+    <div class="form-grid">
+      <div class="field">
+        <label for="numero">N.° de cotización</label>
+        <input id="numero" class="readonly" readonly placeholder="Se asigna al guardar">
+      </div>
+      <div class="field">
+        <label for="cliente">Nombre de cliente</label>
+        <input id="cliente" placeholder="Nombre del cliente" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="rtn">RTN del cliente</label>
+        <input id="rtn" placeholder="14 dígitos" inputmode="numeric" autocomplete="off">
+        <div class="hint" id="rtnHint">Opcional. 14 dígitos si aplica.</div>
+      </div>
+      <div class="field">
+        <label for="telefono">Teléfono del cliente</label>
+        <input id="telefono" placeholder="0000-0000" inputmode="tel" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="proyecto">Nombre del proyecto</label>
+        <input id="proyecto" placeholder="Ej. Residencia Los Pinos" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="fecha">Fecha</label>
+        <input id="fecha" type="date">
+      </div>
+      <div class="field">
+        <label for="validez">Validez de la oferta (días)</label>
+        <input id="validez" type="number" min="0" max="365" step="1" value="15">
+      </div>
+      <div class="field">
+        <label for="estado">Estado</label>
+        <select id="estado">
+          <option>Borrador</option>
+          <option>Enviada</option>
+          <option>Aprobada</option>
+          <option>Rechazada</option>
+        </select>
+      </div>
+    </div>
+    <div class="measure-row">
+      <div>
+        <strong>Unidad de medida:</strong>
+        <div class="measure-box">
+          <label><input type="radio" name="unidad" value="in" checked> Pulgadas (in)</label>
+          <label><input type="radio" name="unidad" value="cm"> Centímetros (cm)</label>
+        </div>
+      </div>
+      <div class="info-note">ⓘ Si selecciona centímetros, las medidas se convierten automáticamente a pulgadas para el cálculo del área.</div>
+    </div>
+  </section>
+
+  <!-- DETALLE -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="section-title"><span class="section-icon">▦</span>Detalle del Presupuesto</h2>
+      <div class="toolbar">
+        <button class="btn-outline" id="addItem">＋ Agregar fila</button>
+        <button class="btn-red-outline" id="clearRows">🗑 Eliminar líneas</button>
+      </div>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th><th>Descripción</th><th>Material</th><th>Cant.</th>
+            <th>Alto</th><th>Ancho</th><th>Precio ft² (L)</th><th>Área total (ft²)</th><th>Total</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="itemsBody"></tbody>
+      </table>
+    </div>
+
+    <div class="total-panel">
+      <div class="summary-box">
+        <div class="summary-row muted"><span>Área total del proyecto</span><span id="areaTotal">0.00 ft²</span></div>
+        <div class="summary-row"><span>Subtotal</span><span id="subtotalValue">L 0.00</span></div>
+        <div class="summary-row">
+          <label for="discountPercent">Descuento (%)</label>
+          <input id="discountPercent" class="discount-input" type="number" min="0" max="100" step="0.01" value="0" inputmode="decimal">
+        </div>
+        <div class="summary-row"><span>Valor del descuento</span><span id="discountValue">L 0.00</span></div>
+        <div class="summary-row">
+          <label for="isvPercent">ISV</label>
+          <select id="isvPercent" class="discount-input">
+            <option value="0">Exento (0%)</option>
+            <option value="15">15%</option>
+            <option value="18">18%</option>
+          </select>
+        </div>
+        <div class="summary-row"><span>Valor del ISV</span><span id="isvValue">L 0.00</span></div>
+        <div class="summary-row total-final"><span>Total del Proyecto</span><span class="total-final-value" id="grandTotal">L 0.00</span></div>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:16px">
+      <label for="notas">Condiciones y observaciones (se imprimen en la cotización)</label>
+      <textarea id="notas" rows="3" placeholder="Ej. Tiempo de entrega 15 días hábiles. Anticipo del 60%. Precios sujetos a cambio sin previo aviso."></textarea>
+    </div>
+
+    <div class="formula">💡 Fórmula: (Alto × Ancho ÷ 144) × Cantidad × Precio por ft² — conversión automática si usa centímetros</div>
+    <div class="status" id="saveStatus">Autoguardado activado</div>
+  </section>
+
+  <div class="actions">
+    <button class="save" id="saveProjectBtn">💾 Guardar proyecto</button>
+    <button class="new" id="newProjectBtn">＋ Nuevo proyecto</button>
+    <button class="pdf" id="printBtn">▣ Ver / Exportar PDF</button>
+    <button class="excel" id="excelBtn">▤ Exportar Excel</button>
+  </div>
+
+  <!-- GUARDADOS -->
+  <section class="card">
+    <div class="card-head">
+      <h2 class="section-title"><span class="section-icon">◴</span>Proyectos guardados</h2>
+      <div class="toolbar"><button class="btn-outline" id="refreshSaved">⟳ Actualizar lista</button></div>
+    </div>
+    <div class="filters">
+      <input id="buscar" placeholder="Buscar por proyecto, cliente o número..." autocomplete="off">
+      <select id="filtroEstado">
+        <option value="">Todos los estados</option>
+        <option>Borrador</option><option>Enviada</option><option>Aprobada</option><option>Rechazada</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>N.°</th><th>Proyecto</th><th>Cliente</th><th>Fecha</th><th>Estado</th><th>Total</th><th>Acciones</th></tr></thead>
+        <tbody id="savedProjectsBody"></tbody>
+      </table>
+    </div>
+    <div class="status" id="listaResumen"></div>
+  </section>
+
+  <div class="footer-badges">
+    <div class="badge">🛡 Autoguardado automático</div>
+    <div class="badge">☁ Respaldo en la nube</div>
+    <div class="badge">▣ Cotización en PDF</div>
+    <div class="badge">📶 Funciona sin internet</div>
+  </div>
+
+  <div class="credits">
+    Vitra House Vidriería · Sistema de Cotizaciones v<span id="verLabel">7.0.0</span><br>
+    Desarrollado por José V. Molina · Contralor · GSQ Honduras S.A.
+  </div>
+</div>
+
+<!-- ══════════ MODAL: CONFIGURACIÓN ══════════ -->
+<div class="modal" id="modalConfig">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3>⚙ Configuración</h3>
+      <button type="button" data-close="modalConfig">Cerrar</button>
+    </div>
+    <div class="modal-body">
+      <div class="alerta" id="cfgAlerta"></div>
+      <div class="stack">
+        <div class="field">
+          <label for="cfgUrl">URL de la aplicación web (Google Apps Script)</label>
+          <input id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec">
+          <div class="hint">Debe terminar en <b>/exec</b>. Déjelo vacío para trabajar solo en este dispositivo.</div>
+        </div>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr">
+          <div class="field"><label for="cfgUsuario">Usuario</label><input id="cfgUsuario" autocomplete="username" placeholder="admin"></div>
+          <div class="field"><label for="cfgPin">PIN</label><input id="cfgPin" type="password" autocomplete="current-password" placeholder="••••"></div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="btn-outline" id="btnProbar">Probar conexión</button>
+          <button class="save" style="color:#fff" id="btnLogin">Iniciar sesión</button>
+          <button class="btn-red-outline" id="btnLogout">Cerrar sesión</button>
+        </div>
+
+        <hr style="border:0;border-top:1px solid var(--line);margin:4px 0">
+
+        <h4 style="margin:0;font-size:15px">Empresa</h4>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr">
+          <div class="field"><label for="cfgEmpresa">Nombre</label><input id="cfgEmpresa"></div>
+          <div class="field"><label for="cfgGerente">Gerente General</label><input id="cfgGerente"></div>
+          <div class="field"><label for="cfgRtn">RTN</label><input id="cfgRtn"></div>
+          <div class="field"><label for="cfgTel">Teléfono</label><input id="cfgTel"></div>
+          <div class="field"><label for="cfgCorreo">Correo</label><input id="cfgCorreo"></div>
+          <div class="field"><label for="cfgDireccion">Dirección</label><input id="cfgDireccion"></div>
+        </div>
+
+        <h4 style="margin:0;font-size:15px">Valores por defecto</h4>
+        <div class="form-grid" style="grid-template-columns:1fr 1fr">
+          <div class="field"><label for="cfgIsv">ISV por defecto (%)</label><input id="cfgIsv" type="number" min="0" max="30" step="0.01"></div>
+          <div class="field"><label for="cfgValidez">Validez (días)</label><input id="cfgValidez" type="number" min="0" max="365" step="1"></div>
+          <div class="field"><label for="cfgAreaMin">Área mínima por pieza (ft²)</label><input id="cfgAreaMin" type="number" min="0" step="0.01"><div class="hint">0 = sin mínimo</div></div>
+          <div class="field"><label for="cfgPrefijo">Prefijo del correlativo</label><input id="cfgPrefijo" placeholder="COT"></div>
+        </div>
+        <div class="field"><label for="cfgNotas">Condiciones por defecto</label><textarea id="cfgNotas" rows="3"></textarea></div>
+
+        <h4 style="margin:0;font-size:15px">Materiales y precios</h4>
+        <div id="cfgMateriales" class="stack" style="gap:8px"></div>
+        <button class="btn-outline" id="btnAddMaterial" style="justify-self:start">＋ Agregar material</button>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-ghost" type="button" data-close="modalConfig">Cancelar</button>
+      <button class="save" style="color:#fff" id="btnGuardarCfg">Guardar configuración</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════ MODAL: DOCUMENTO ══════════ -->
+<div class="modal" id="modalDoc">
+  <div class="modal-box" style="max-width:860px">
+    <div class="modal-head">
+      <h3 id="docTitulo">Cotización</h3>
+      <button type="button" data-close="modalDoc">Cerrar</button>
+    </div>
+    <div class="modal-body"><div id="docRender" class="doc"></div></div>
+    <div class="modal-foot">
+      <button class="btn-ghost" type="button" data-close="modalDoc">Cerrar</button>
+      <button class="pdf" style="color:#fff" id="btnImprimir">▣ Imprimir / Guardar PDF</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   VITRA HOUSE · Sistema de Cotizaciones
+   v7.0.0 — GitHub Pages + Google Apps Script
+   Desarrollado por José V. Molina
+   ═══════════════════════════════════════════════════════════════ */
+"use strict";
+
+/* ── 1. CONSTANTES Y ESTADO GLOBAL ───────────────────────────── */
+const APP_VERSION = "7.0.0";
+const LS = {
+  borrador : "vitra.borrador.v7",
+  proyectos: "vitra.proyectos.v7",
+  config   : "vitra.config.v7",
+  sesion   : "vitra.sesion.v7"
+};
+const CFG_DEFAULT = {
+  apiUrl:"",
+  empresa:"Vitra House",
+  gerente:"Yasser Henry Tinoco",
+  rtn:"03011982024070",
+  telefono:"8991-5330",
+  correo:"yassertt@hotmail.com",
+  direccion:"",
+  isv:0,
+  validez:15,
+  areaMin:0,
+  prefijo:"COT",
+  notas:"Tiempo de entrega: a convenir.\nAnticipo del 60% para iniciar el trabajo.\nPrecios expresados en Lempiras.",
+  materiales:[{nombre:"PVC blanco",precio:230},{nombre:"PVC color madera",precio:360}]
+};
+
+let CFG        = Object.assign({}, CFG_DEFAULT);
+let SESION     = { usuario:"", nombre:"", rol:"", token:"" };
+let PROYECTOS  = [];      // caché local de proyectos
+let ACTUAL     = null;    // id del proyecto en edición (null = nuevo)
+let sincronizando = false;
+
+/* ── 2. UTILIDADES ───────────────────────────────────────────── */
+const $  = id => document.getElementById(id);
+const money = new Intl.NumberFormat("es-HN",{style:"currency",currency:"HNL",minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt = n => money.format(isFinite(n)?n:0);
+const num = v => { const n = parseFloat(String(v).replace(",",".")); return isFinite(n)?n:0; };
+const r2  = n => Math.round((n + Number.EPSILON) * 100) / 100;
+const uid = () => "P" + Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+
+function escapeHtml(v){
+  return String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]));
+}
+function todayISO(){
+  const d = new Date(), o = d.getTimezoneOffset();
+  return new Date(d.getTime() - o*60000).toISOString().split("T")[0];
+}
+function fechaLarga(iso){
+  if(!iso) return "";
+  const p = String(iso).split("-");
+  if(p.length !== 3) return iso;
+  const meses = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  return Number(p[2]) + " de " + meses[Number(p[1])-1] + " de " + p[0];
+}
+function sumarDias(iso, dias){
+  if(!iso) return "";
+  const d = new Date(iso + "T12:00:00");
+  d.setDate(d.getDate() + (Number(dias)||0));
+  return d.toISOString().split("T")[0];
+}
+let toastTimer;
+function toast(msg, tipo){
+  const t = $("toast");
+  t.textContent = msg;
+  t.className = "show " + (tipo || "");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ""; }, 3400);
+}
+function abrir(id){ $(id).classList.add("open"); }
+function cerrar(id){ $(id).classList.remove("open"); }
+
+/* Monto en letras (Lempiras) */
+function numeroALetras(n){
+  const UNI=["","un","dos","tres","cuatro","cinco","seis","siete","ocho","nueve","diez","once","doce","trece","catorce","quince","dieciséis","diecisiete","dieciocho","diecinueve","veinte"];
+  const DEC=["","","veinti","treinta","cuarenta","cincuenta","sesenta","setenta","ochenta","noventa"];
+  const CEN=["","ciento","doscientos","trescientos","cuatrocientos","quinientos","seiscientos","setecientos","ochocientos","novecientos"];
+  function centenas(x){
+    if(x === 0) return "";
+    if(x === 100) return "cien";
+    let s = "";
+    const c = Math.floor(x/100), d = x % 100;
+    if(c) s += CEN[c];
+    if(d){
+      if(s) s += " ";
+      if(d <= 20) s += UNI[d];
+      else if(d < 30) s += DEC[2] + (d===21?"ún":UNI[d-20]);
+      else { s += DEC[Math.floor(d/10)]; if(d % 10) s += " y " + (d%10===1?"un":UNI[d%10]); }
+    }
+    return s;
+  }
+  function seccion(x){
+    if(x === 0) return "cero";
+    const millones = Math.floor(x/1000000), miles = Math.floor((x%1000000)/1000), resto = x % 1000;
+    let s = "";
+    if(millones) s += (millones === 1 ? "un millón" : centenas(millones) + " millones");
+    if(miles){ if(s) s += " "; s += (miles === 1 ? "mil" : centenas(miles) + " mil"); }
+    if(resto){ if(s) s += " "; s += centenas(resto); }
+    return s;
+  }
+  const v = Math.abs(r2(n));
+  const ent = Math.floor(v);
+  const cent = Math.round((v - ent) * 100);
+  let txt = seccion(ent);
+  txt = txt.charAt(0).toUpperCase() + txt.slice(1);
+  return txt + " lempiras con " + String(cent).padStart(2,"0") + "/100";
+}
+
+/* ── 3. CONFIGURACIÓN LOCAL ──────────────────────────────────── */
+function cargarConfig(){
+  try{
+    const raw = localStorage.getItem(LS.config);
+    if(raw) CFG = Object.assign({}, CFG_DEFAULT, JSON.parse(raw));
+  }catch(e){ CFG = Object.assign({}, CFG_DEFAULT); }
+  if(!Array.isArray(CFG.materiales) || !CFG.materiales.length) CFG.materiales = CFG_DEFAULT.materiales.slice();
+  try{
+    const s = localStorage.getItem(LS.sesion);
+    if(s) SESION = Object.assign(SESION, JSON.parse(s));
+  }catch(e){}
+  aplicarConfigUI();
+}
+function guardarConfigLocal(){
+  localStorage.setItem(LS.config, JSON.stringify(CFG));
+  localStorage.setItem(LS.sesion, JSON.stringify(SESION));
+}
+function aplicarConfigUI(){
+  $("empTel").textContent = CFG.telefono;
+  $("empCorreo").textContent = CFG.correo;
+  $("empGerente").textContent = CFG.gerente;
+  $("empRtn").textContent = CFG.rtn;
+  $("verLabel").textContent = APP_VERSION;
+  document.title = CFG.empresa + " · Cálculo de Presupuesto";
+  pintarChipNube();
+}
+function pintarChipNube(){
+  const chip = $("chipNube");
+  if(!CFG.apiUrl){
+    chip.className = "chip chip-off";
+    chip.textContent = "◉ Solo este dispositivo";
+  }else if(SESION.token){
+    chip.className = "chip chip-on";
+    chip.textContent = "☁ " + (SESION.nombre || SESION.usuario) + " · " + (SESION.rol || "usuario");
+  }else{
+    chip.className = "chip chip-err";
+    chip.textContent = "☁ Sin sesión — inicie sesión en Configuración";
+  }
+  const pend = PROYECTOS.filter(p => p.pendiente && !p.eliminado).length;
+  $("chipPend").style.display = pend ? "inline-flex" : "none";
+  $("pendCount").textContent = pend;
+}
+
+/* ── 4. COMUNICACIÓN CON APPS SCRIPT ─────────────────────────── */
+async function api(action, data){
+  if(!CFG.apiUrl) return { ok:false, error:"No hay URL configurada." };
+  const ctrl = new AbortController();
+  const t = setTimeout(() => ctrl.abort(), 30000);
+  try{
+    const res = await fetch(CFG.apiUrl, {
+      method : "POST",
+      headers: { "Content-Type":"text/plain;charset=utf-8" },  // evita preflight CORS
+      body   : JSON.stringify(Object.assign({ action:action, token:SESION.token }, data || {})),
+      redirect: "follow",
+      signal : ctrl.signal
+    });
+    const txt = await res.text();
+    try{ return JSON.parse(txt); }
+    catch(e){ return { ok:false, error:"El servidor no devolvió datos válidos. Verifique que la implementación tenga acceso «Cualquier persona»." }; }
+  }catch(err){
+    return { ok:false, error: err.name === "AbortError" ? "El servidor tardó demasiado en responder." : "Sin conexión con el servidor." };
+  }finally{ clearTimeout(t); }
+}
+
+async function probarConexion(){
+  const url = $("cfgUrl").value.trim();
+  if(!url) return alertaCfg("Escriba primero la URL de la aplicación web.", "err");
+  const guardada = CFG.apiUrl; CFG.apiUrl = url;
+  alertaCfg("Probando conexión...", "ok");
+  const r = await api("ping", {});
+  CFG.apiUrl = guardada;
+  if(r.ok) alertaCfg("Conexión correcta. Servidor v" + (r.version || "?") + ".", "ok");
+  else alertaCfg("No se pudo conectar: " + (r.error || "error desconocido"), "err");
+}
+
+async function iniciarSesion(){
+  const url = $("cfgUrl").value.trim();
+  const usuario = $("cfgUsuario").value.trim();
+  const pin = $("cfgPin").value.trim();
+  if(!url || !usuario || !pin) return alertaCfg("Complete URL, usuario y PIN.", "err");
+  CFG.apiUrl = url; SESION.token = "";
+  alertaCfg("Verificando credenciales...", "ok");
+  const r = await api("login", { usuario:usuario, pin:pin });
+  if(!r.ok){ pintarChipNube(); return alertaCfg(r.error || "Usuario o PIN incorrecto.", "err"); }
+  SESION = { usuario:r.usuario, nombre:r.nombre, rol:r.rol, token:r.token };
+  if(r.config) aplicarConfigServidor(r.config);
+  guardarConfigLocal();
+  aplicarConfigUI();
+  alertaCfg("Sesión iniciada como " + r.nombre + " (" + r.rol + ").", "ok");
+  $("cfgPin").value = "";
+  await sincronizar(true);
+}
+function cerrarSesion(){
+  SESION = { usuario:"", nombre:"", rol:"", token:"" };
+  guardarConfigLocal();
+  pintarChipNube();
+  alertaCfg("Sesión cerrada. Los datos locales se conservan.", "ok");
+}
+function aplicarConfigServidor(c){
+  ["empresa","gerente","rtn","telefono","correo","direccion","prefijo","notas"].forEach(k => { if(c[k]) CFG[k] = c[k]; });
+  if(c.isv     !== undefined && c.isv     !== "") CFG.isv     = num(c.isv);
+  if(c.validez !== undefined && c.validez !== "") CFG.validez = num(c.validez);
+  if(c.areaMin !== undefined && c.areaMin !== "") CFG.areaMin = num(c.areaMin);
+  if(Array.isArray(c.materiales) && c.materiales.length) CFG.materiales = c.materiales;
+}
+function alertaCfg(msg, tipo){
+  const a = $("cfgAlerta");
+  a.textContent = msg;
+  a.className = "alerta show " + (tipo === "err" ? "err" : "ok");
+}
+
+/* ── 5. FILAS DE LA TABLA ────────────────────────────────────── */
+function precioDe(material){
+  const m = CFG.materiales.find(x => x.nombre === material);
+  return m ? num(m.precio) : num(CFG.materiales[0] && CFG.materiales[0].precio);
+}
+function opcionesMaterial(sel){
+  return CFG.materiales.map(m =>
+    '<option value="' + escapeHtml(m.nombre) + '"' + (m.nombre === sel ? " selected" : "") + ">" + escapeHtml(m.nombre) + "</option>"
+  ).join("");
+}
+function crearFila(item){
+  item = item || {};
+  const body = $("itemsBody");
+  const material = item.material || (CFG.materiales[0] ? CFG.materiales[0].nombre : "");
+  const precio = (item.precio === undefined || item.precio === "") ? precioDe(material) : item.precio;
+  const row = document.createElement("tr");
+  row.innerHTML =
+    '<td class="row-number"></td>' +
+    '<td><input class="item-input description-input description" placeholder="Ej. Ventana corrediza sala" value="' + escapeHtml(item.description || "") + '"></td>' +
+    '<td><select class="item-input material">' + opcionesMaterial(material) + '</select></td>' +
+    '<td><input class="item-input cantidad" type="number" min="1" step="1" inputmode="numeric" value="' + (item.cantidad || 1) + '"></td>' +
+    '<td><input class="item-input alto" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="' + escapeHtml(item.alto ?? "") + '"></td>' +
+    '<td><input class="item-input ancho" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00" value="' + escapeHtml(item.ancho ?? "") + '"></td>' +
+    '<td><input class="item-input precio" type="number" min="0" step="0.01" inputmode="decimal" value="' + escapeHtml(precio) + '"></td>' +
+    '<td class="result area">0.00</td>' +
+    '<td class="result total">L 0.00</td>' +
+    '<td><button class="remove" type="button" title="Eliminar línea">🗑</button></td>';
+
+  row.querySelectorAll("input").forEach(i => i.addEventListener("input", () => { recalcular(); autoguardar(); }));
+
+  row.querySelector(".material").addEventListener("change", e => {
+    const nuevo = precioDe(e.target.value);
+    const campoPrecio = row.querySelector(".precio");
+    const actual = num(campoPrecio.value);
+    // Solo pregunta si el precio actual difiere del sugerido para el nuevo material
+    if(actual !== nuevo){
+      const otros = CFG.materiales.some(m => num(m.precio) === actual);
+      if(!actual || otros || confirm("¿Actualizar el precio a L " + nuevo.toFixed(2) + " (sugerido para " + e.target.value + ")?")){
+        campoPrecio.value = nuevo;
+      }
+    }
+    recalcular(); autoguardar();
+  });
+
+  row.querySelector(".remove").addEventListener("click", () => {
+    row.remove();
+    if(!$("itemsBody").children.length) crearFila();
+    renumerar(); recalcular(); autoguardar();
+  });
+
+  body.appendChild(row);
+  renumerar();
+  return row;
+}
+function renumerar(){
+  $("itemsBody").querySelectorAll("tr").forEach((r,i) => r.querySelector(".row-number").textContent = i + 1);
+}
+
+/* ── 6. CÁLCULO ──────────────────────────────────────────────── */
+function calcularLinea(item, unidad){
+  let alto = num(item.alto), ancho = num(item.ancho);
+  const cant = Math.max(1, Math.floor(num(item.cantidad) || 1));
+  const precio = num(item.precio);
+  if(unidad === "cm"){ alto /= 2.54; ancho /= 2.54; }
+  let areaUnit = (alto * ancho) / 144;
+  const minimo = num(CFG.areaMin);
+  if(minimo > 0 && areaUnit > 0 && areaUnit < minimo) areaUnit = minimo;
+  const area = areaUnit * cant;
+  return { areaUnit:areaUnit, area:area, cantidad:cant, total:r2(area * precio) };
+}
+function totalesDe(datos){
+  let subtotal = 0, area = 0;
+  (datos.items || []).forEach(it => {
+    const c = calcularLinea(it, datos.unidad || "in");
+    subtotal += c.total; area += c.area;
+  });
+  subtotal = r2(subtotal);
+  const pct = Math.min(100, Math.max(0, num(datos.descuento)));
+  const descuento = r2(subtotal * pct / 100);
+  const base = r2(subtotal - descuento);
+  const isvPct = Math.max(0, num(datos.isv));
+  const isv = r2(base * isvPct / 100);
+  return { area:area, subtotal:subtotal, pct:pct, descuento:descuento, base:base, isvPct:isvPct, isv:isv, total:r2(base + isv) };
+}
+function recalcular(){
+  const unidad = unidadActual();
+  let subtotal = 0, area = 0;
+  $("itemsBody").querySelectorAll("tr").forEach(row => {
+    const c = calcularLinea({
+      alto: row.querySelector(".alto").value,
+      ancho: row.querySelector(".ancho").value,
+      cantidad: row.querySelector(".cantidad").value,
+      precio: row.querySelector(".precio").value
+    }, unidad);
+    row.querySelector(".area").textContent = c.area.toFixed(2);
+    row.querySelector(".area").title = "Área unitaria: " + c.areaUnit.toFixed(2) + " ft²";
+    row.querySelector(".total").textContent = fmt(c.total);
+    subtotal += c.total; area += c.area;
+  });
+  subtotal = r2(subtotal);
+
+  let pct = num($("discountPercent").value);
+  if(pct < 0){ pct = 0; $("discountPercent").value = 0; }
+  if(pct > 100){ pct = 100; $("discountPercent").value = 100; }
+  const descuento = r2(subtotal * pct / 100);
+  const base = r2(subtotal - descuento);
+  const isvPct = num($("isvPercent").value);
+  const isv = r2(base * isvPct / 100);
+  const total = r2(base + isv);
+
+  $("areaTotal").textContent = area.toFixed(2) + " ft²";
+  $("subtotalValue").textContent = fmt(subtotal);
+  $("discountValue").textContent = fmt(descuento);
+  $("isvValue").textContent = fmt(isv);
+  $("grandTotal").textContent = fmt(total);
+  return { area:area, subtotal:subtotal, pct:pct, descuento:descuento, base:base, isvPct:isvPct, isv:isv, total:total };
+}
+function unidadActual(){
+  const r = document.querySelector('input[name="unidad"]:checked');
+  return r ? r.value : "in";
+}
+
+/* ── 7. FORMULARIO ↔ DATOS ───────────────────────────────────── */
+function leerFormulario(){
+  return {
+    id: ACTUAL || uid(),
+    numero: $("numero").value.trim(),
+    cliente: $("cliente").value.trim(),
+    rtn: $("rtn").value.trim(),
+    telefono: $("telefono").value.trim(),
+    proyecto: $("proyecto").value.trim(),
+    fecha: $("fecha").value || todayISO(),
+    validez: num($("validez").value),
+    estado: $("estado").value,
+    unidad: unidadActual(),
+    descuento: num($("discountPercent").value),
+    isv: num($("isvPercent").value),
+    notas: $("notas").value,
+    usuario: SESION.usuario || "local",
+    items: [...$("itemsBody").querySelectorAll("tr")].map(r => ({
+      description: r.querySelector(".description").value,
+      material: r.querySelector(".material").value,
+      cantidad: r.querySelector(".cantidad").value,
+      alto: r.querySelector(".alto").value,
+      ancho: r.querySelector(".ancho").value,
+      precio: r.querySelector(".precio").value
+    }))
+  };
+}
+function pintarFormulario(d){
+  d = d || {};
+  ACTUAL = d.id || null;
+  $("numero").value = d.numero || "";
+  $("cliente").value = d.cliente || "";
+  $("rtn").value = d.rtn || "";
+  $("telefono").value = d.telefono || "";
+  $("proyecto").value = d.proyecto || "";
+  $("fecha").value = d.fecha || todayISO();
+  $("validez").value = (d.validez === undefined || d.validez === "") ? CFG.validez : d.validez;
+  $("estado").value = d.estado || "Borrador";
+  $("discountPercent").value = d.descuento || 0;
+  $("isvPercent").value = String(d.isv === undefined ? CFG.isv : d.isv);
+  $("notas").value = d.notas !== undefined ? d.notas : CFG.notas;
+  const u = document.querySelector('input[name="unidad"][value="' + (d.unidad || "in") + '"]');
+  if(u) u.checked = true;
+  $("itemsBody").innerHTML = "";
+  const items = (d.items && d.items.length) ? d.items : [{}];
+  items.forEach(crearFila);
+  validarRTN();
+  recalcular();
+  window.scrollTo({ top:0, behavior:"smooth" });
+}
+function validarRTN(){
+  const v = $("rtn").value.replace(/\D/g,"");
+  const h = $("rtnHint");
+  if(!v){ h.textContent = "Opcional. 14 dígitos si aplica."; h.className = "hint"; return true; }
+  if(v.length === 14){ h.textContent = "RTN válido (14 dígitos)."; h.className = "hint"; return true; }
+  h.textContent = "El RTN debe tener 14 dígitos (lleva " + v.length + ").";
+  h.className = "hint bad";
+  return false;
+}
+
+/* ── 8. AUTOGUARDADO Y ALMACÉN LOCAL ─────────────────────────── */
+let autoTimer;
+function autoguardar(){
+  clearTimeout(autoTimer);
+  $("saveStatus").textContent = "Guardando...";
+  autoTimer = setTimeout(() => {
+    try{
+      localStorage.setItem(LS.borrador, JSON.stringify(leerFormulario()));
+      $("saveStatus").textContent = "Borrador guardado en este dispositivo";
+    }catch(e){
+      $("saveStatus").textContent = "No se pudo guardar: almacenamiento lleno";
+    }
+  }, 300);
+}
+function cargarProyectosLocales(){
+  try{
+    const raw = localStorage.getItem(LS.proyectos);
+    PROYECTOS = raw ? JSON.parse(raw) : [];
+    if(!Array.isArray(PROYECTOS)) PROYECTOS = [];
+  }catch(e){ PROYECTOS = []; }
+  migrarVersionAnterior();
+}
+function guardarProyectosLocales(){
+  try{ localStorage.setItem(LS.proyectos, JSON.stringify(PROYECTOS)); }
+  catch(e){ toast("Almacenamiento lleno. Elimine proyectos antiguos.", "err"); }
+}
+/* Rescata proyectos de la versión anterior (claves presupuesto_proyecto_*) */
+function migrarVersionAnterior(){
+  const viejas = Object.keys(localStorage).filter(k => k.indexOf("presupuesto_proyecto_") === 0);
+  if(!viejas.length) return;
+  let migrados = 0;
+  viejas.forEach(k => {
+    try{
+      const p = JSON.parse(localStorage.getItem(k));
+      if(!p) return;
+      const nuevo = {
+        id: uid(), numero:"", cliente:p.cliente || "", rtn:p.rtn || "", telefono:"",
+        proyecto:p.proyecto || "Sin nombre", fecha:p.fecha || todayISO(), validez:CFG.validez,
+        estado:"Borrador", unidad:p.unidad || "in", descuento:num(p.descuento), isv:0,
+        notas:CFG.notas, usuario:SESION.usuario || "local",
+        items:(p.items || []).map(i => ({ description:i.description || "", material:i.material || "", cantidad:1, alto:i.alto, ancho:i.ancho, precio:i.precio })),
+        actualizado:new Date().toISOString(), pendiente:true, eliminado:false
+      };
+      const t = totalesDe(nuevo);
+      nuevo.subtotal = t.subtotal; nuevo.total = t.total;
+      PROYECTOS.push(nuevo);
+      localStorage.removeItem(k);
+      migrados++;
+    }catch(e){}
+  });
+  if(migrados){
+    guardarProyectosLocales();
+    toast(migrados + " proyecto(s) de la versión anterior fueron importados.", "ok");
+  }
+}
+
+/* ── 9. GUARDAR / NUEVO / ELIMINAR ───────────────────────────── */
+async function guardarProyecto(){
+  const d = leerFormulario();
+  if(!d.proyecto){ toast("Escriba el nombre del proyecto antes de guardar.", "err"); $("proyecto").focus(); return; }
+  if(!d.cliente){ toast("Escriba el nombre del cliente antes de guardar.", "err"); $("cliente").focus(); return; }
+  const conMedidas = d.items.some(i => num(i.alto) > 0 && num(i.ancho) > 0);
+  if(!conMedidas){ toast("Agregue al menos una línea con alto y ancho.", "err"); return; }
+
+  const t = totalesDe(d);
+  d.subtotal = t.subtotal; d.total = t.total;
+  d.actualizado = new Date().toISOString();
+  d.eliminado = false;
+  d.pendiente = true;
+
+  const i = PROYECTOS.findIndex(p => p.id === d.id);
+  if(i >= 0) PROYECTOS[i] = d; else PROYECTOS.push(d);
+  ACTUAL = d.id;
+  guardarProyectosLocales();
+  renderLista();
+  autoguardar();
+  toast("Proyecto guardado en este dispositivo.", "ok");
+
+  if(CFG.apiUrl && SESION.token){
+    const r = await api("guardar", { proyecto:d });
+    if(r.ok){
+      d.pendiente = false;
+      if(r.numero){ d.numero = r.numero; $("numero").value = r.numero; }
+      if(r.actualizado) d.actualizado = r.actualizado;
+      guardarProyectosLocales(); renderLista();
+      toast("Guardado y sincronizado" + (r.numero ? " · " + r.numero : "") + ".", "ok");
+    }else{
+      toast("Guardado localmente. Se enviará al servidor cuando haya conexión.", "");
+    }
+  }
+  pintarChipNube();
+}
+function nuevoProyecto(){
+  if(!confirm("¿Iniciar un proyecto nuevo? Los proyectos guardados se conservan.")) return;
+  ACTUAL = null;
+  localStorage.removeItem(LS.borrador);
+  pintarFormulario({ fecha:todayISO(), validez:CFG.validez, isv:CFG.isv, notas:CFG.notas, items:[{}] });
+  $("saveStatus").textContent = "Nuevo proyecto iniciado";
+  toast("Nuevo proyecto listo.", "ok");
+}
+function editarProyecto(id){
+  const p = PROYECTOS.find(x => x.id === id);
+  if(!p) return toast("El proyecto ya no existe.", "err");
+  pintarFormulario(p);
+  autoguardar();
+  toast("Editando " + (p.numero || p.proyecto) + ".", "");
+}
+function duplicarProyecto(id){
+  const p = PROYECTOS.find(x => x.id === id);
+  if(!p) return;
+  const copia = JSON.parse(JSON.stringify(p));
+  copia.id = uid(); copia.numero = ""; copia.estado = "Borrador";
+  copia.fecha = todayISO(); copia.proyecto = p.proyecto + " (copia)";
+  pintarFormulario(copia);
+  toast("Copia creada. Guárdela para asignarle número.", "ok");
+}
+async function eliminarProyecto(id){
+  const p = PROYECTOS.find(x => x.id === id);
+  if(!p) return;
+  if(!confirm("¿Eliminar «" + (p.numero || p.proyecto) + "»? Esta acción no se puede deshacer.")) return;
+  p.eliminado = true; p.pendiente = true; p.actualizado = new Date().toISOString();
+  guardarProyectosLocales();
+  if(CFG.apiUrl && SESION.token){
+    const r = await api("eliminar", { id:id });
+    if(r.ok) PROYECTOS = PROYECTOS.filter(x => x.id !== id);
+  }else{
+    PROYECTOS = PROYECTOS.filter(x => x.id !== id);
+  }
+  guardarProyectosLocales();
+  if(ACTUAL === id){ ACTUAL = null; }
+  renderLista(); pintarChipNube();
+  toast("Proyecto eliminado.", "ok");
+}
+
+/* ── 10. LISTA DE PROYECTOS ──────────────────────────────────── */
+function renderLista(){
+  const q = $("buscar").value.trim().toLowerCase();
+  const est = $("filtroEstado").value;
+  const body = $("savedProjectsBody");
+  let lista = PROYECTOS.filter(p => !p.eliminado);
+  if(est) lista = lista.filter(p => (p.estado || "Borrador") === est);
+  if(q) lista = lista.filter(p =>
+    (p.proyecto || "").toLowerCase().includes(q) ||
+    (p.cliente || "").toLowerCase().includes(q) ||
+    (p.numero || "").toLowerCase().includes(q));
+  lista.sort((a,b) => String(b.actualizado || "").localeCompare(String(a.actualizado || "")));
+
+  if(!lista.length){
+    body.innerHTML = '<tr><td colspan="7" style="padding:22px;color:#62758c">No hay proyectos que mostrar. Complete el formulario y presione «Guardar proyecto».</td></tr>';
+  }else{
+    body.innerHTML = lista.map(p => {
+      const t = totalesDe(p);
+      const est2 = p.estado || "Borrador";
+      return '<tr>' +
+        '<td><span class="dot ' + (p.pendiente ? "dot-pend" : "dot-sync") + '" title="' + (p.pendiente ? "Pendiente de sincronizar" : "Sincronizado") + '"></span>' + escapeHtml(p.numero || "—") + '</td>' +
+        '<td class="l" style="text-align:left">' + escapeHtml(p.proyecto) + '</td>' +
+        '<td>' + escapeHtml(p.cliente) + '</td>' +
+        '<td>' + escapeHtml(p.fecha) + '</td>' +
+        '<td><span class="badge-estado e-' + est2 + '">' + est2 + '</span></td>' +
+        '<td style="font-weight:700">' + fmt(t.total) + '</td>' +
+        '<td style="white-space:nowrap">' +
+          '<button class="action-small detail" data-acc="ver"  data-id="' + p.id + '">Ver</button>' +
+          '<button class="action-small edit"   data-acc="edit" data-id="' + p.id + '">Editar</button>' +
+          '<button class="action-small dup"    data-acc="dup"  data-id="' + p.id + '">Duplicar</button>' +
+          '<button class="action-small del"    data-acc="del"  data-id="' + p.id + '">Eliminar</button>' +
+        '</td></tr>';
+    }).join("");
+  }
+  const totalMonto = lista.reduce((s,p) => s + totalesDe(p).total, 0);
+  $("listaResumen").textContent = lista.length + " proyecto(s) · Total listado: " + fmt(totalMonto);
+  pintarChipNube();
+}
+
+/* ── 11. SINCRONIZACIÓN ──────────────────────────────────────── */
+async function sincronizar(silencioso){
+  if(sincronizando) return;
+  if(!CFG.apiUrl){ if(!silencioso) toast("Configure la URL del servidor para sincronizar.", "err"); return; }
+  if(!SESION.token){ if(!silencioso) toast("Inicie sesión en Configuración para sincronizar.", "err"); return; }
+  sincronizando = true;
+  const btn = $("btnSync"); btn.disabled = true; btn.textContent = "⟳ Sincronizando...";
+  try{
+    // 1) Enviar pendientes
+    const pendientes = PROYECTOS.filter(p => p.pendiente);
+    for(const p of pendientes){
+      if(p.eliminado){
+        const r = await api("eliminar", { id:p.id });
+        if(r.ok) PROYECTOS = PROYECTOS.filter(x => x.id !== p.id);
+      }else{
+        const r = await api("guardar", { proyecto:p });
+        if(r.ok){ p.pendiente = false; if(r.numero) p.numero = r.numero; if(r.actualizado) p.actualizado = r.actualizado; }
+      }
+    }
+    // 2) Traer del servidor
+    const r = await api("listar", {});
+    if(!r.ok){ if(!silencioso) toast(r.error || "No se pudo sincronizar.", "err"); return; }
+    if(r.config) { aplicarConfigServidor(r.config); aplicarConfigUI(); }
+    (r.proyectos || []).forEach(remoto => {
+      const i = PROYECTOS.findIndex(p => p.id === remoto.id);
+      if(i < 0){ if(!remoto.eliminado){ remoto.pendiente = false; PROYECTOS.push(remoto); } }
+      else if(!PROYECTOS[i].pendiente && String(remoto.actualizado || "") >= String(PROYECTOS[i].actualizado || "")){
+        if(remoto.eliminado) PROYECTOS.splice(i,1);
+        else { remoto.pendiente = false; PROYECTOS[i] = remoto; }
+      }
+    });
+    guardarConfigLocal();
+    guardarProyectosLocales();
+    renderLista();
+    if(!silencioso) toast("Sincronización completada · " + PROYECTOS.filter(p => !p.eliminado).length + " proyecto(s).", "ok");
+  }finally{
+    sincronizando = false;
+    btn.disabled = false; btn.textContent = "⟳ Sincronizar";
+    pintarChipNube();
+  }
+}
+
+/* ── 12. DOCUMENTO (COTIZACIÓN) ──────────────────────────────── */
+function construirDoc(d){
+  const t = totalesDe(d);
+  const unidadTxt = (d.unidad === "cm") ? "cm" : "pulg.";
+  const filas = (d.items || [])
+    .filter(i => num(i.alto) > 0 && num(i.ancho) > 0)
+    .map((i, n) => {
+      const c = calcularLinea(i, d.unidad || "in");
+      return '<tr>' +
+        '<td>' + (n+1) + '</td>' +
+        '<td class="l">' + escapeHtml(i.description || "—") + '</td>' +
+        '<td class="l">' + escapeHtml(i.material || "") + '</td>' +
+        '<td>' + c.cantidad + '</td>' +
+        '<td>' + escapeHtml(i.alto) + " × " + escapeHtml(i.ancho) + " " + unidadTxt + '</td>' +
+        '<td>' + c.area.toFixed(2) + '</td>' +
+        '<td class="r">' + fmt(num(i.precio)) + '</td>' +
+        '<td class="r">' + fmt(c.total) + '</td>' +
+      '</tr>';
+    }).join("");
+
+  const vence = d.validez ? sumarDias(d.fecha, d.validez) : "";
+  let pieTotales =
+    '<tr><td colspan="7" class="r">SUBTOTAL</td><td class="r">' + fmt(t.subtotal) + '</td></tr>';
+  if(t.descuento > 0)
+    pieTotales += '<tr><td colspan="7" class="r">DESCUENTO (' + t.pct.toFixed(2) + '%)</td><td class="r">- ' + fmt(t.descuento) + '</td></tr>';
+  if(t.isv > 0)
+    pieTotales += '<tr><td colspan="7" class="r">ISV (' + t.isvPct.toFixed(2) + '%)</td><td class="r">' + fmt(t.isv) + '</td></tr>';
+  pieTotales += '<tr class="final"><td colspan="7" class="r">TOTAL DEL PROYECTO</td><td class="r">' + fmt(t.total) + '</td></tr>';
+
+  return '' +
+  '<div class="doc-head">' +
+    '<img src="assets/logo.png" alt="' + escapeHtml(CFG.empresa) + '">' +
+    '<div class="doc-emp">' +
+      '<h1>' + escapeHtml(CFG.empresa) + '</h1>' +
+      '<div><b>Gerente General:</b> ' + escapeHtml(CFG.gerente) + '</div>' +
+      '<div><b>RTN:</b> ' + escapeHtml(CFG.rtn) + '</div>' +
+      '<div><b>Teléfono:</b> ' + escapeHtml(CFG.telefono) + '</div>' +
+      '<div><b>Correo:</b> ' + escapeHtml(CFG.correo) + '</div>' +
+      (CFG.direccion ? '<div>' + escapeHtml(CFG.direccion) + '</div>' : "") +
+    '</div>' +
+  '</div>' +
+  '<div class="doc-meta">' +
+    '<div class="box"><h4>Cliente</h4>' +
+      '<div><b>' + escapeHtml(d.cliente || "Sin cliente") + '</b></div>' +
+      '<div>RTN: ' + escapeHtml(d.rtn || "—") + '</div>' +
+      '<div>Teléfono: ' + escapeHtml(d.telefono || "—") + '</div>' +
+      '<div>Proyecto: ' + escapeHtml(d.proyecto || "—") + '</div>' +
+    '</div>' +
+    '<div class="box"><h4>Cotización</h4>' +
+      '<div><b>N.°:</b> ' + escapeHtml(d.numero || "Sin asignar") + '</div>' +
+      '<div><b>Fecha:</b> ' + fechaLarga(d.fecha) + '</div>' +
+      (vence ? '<div><b>Válida hasta:</b> ' + fechaLarga(vence) + '</div>' : "") +
+      '<div><b>Estado:</b> ' + escapeHtml(d.estado || "Borrador") + '</div>' +
+    '</div>' +
+  '</div>' +
+  '<table><thead><tr>' +
+    '<th>#</th><th>Descripción</th><th>Material</th><th>Cant.</th><th>Medidas</th><th>Área ft²</th><th>P. unitario ft²</th><th>Total</th>' +
+  '</tr></thead><tbody>' + (filas || '<tr><td colspan="8">Sin líneas con medidas.</td></tr>') + '</tbody>' +
+  '<tfoot>' + pieTotales + '</tfoot></table>' +
+  '<div class="doc-letras"><b>Son:</b> ' + numeroALetras(t.total) + '</div>' +
+  (d.notas ? '<div class="doc-cond"><b>Condiciones:</b>\n' + escapeHtml(d.notas) + '</div>' : "") +
+  '<div class="doc-firma"><div class="line"></div><div class="t">Firma Gerente General</div><div class="n">' + escapeHtml(CFG.gerente) + '</div></div>' +
+  '<div class="doc-pie">' + escapeHtml(CFG.empresa) + ' · Documento generado el ' + fechaLarga(todayISO()) + ' · Cotización v' + APP_VERSION + '</div>';
+}
+function verDocumento(d){
+  $("docTitulo").textContent = "Cotización " + (d.numero || "(sin número)");
+  $("docRender").innerHTML = construirDoc(d);
+  abrir("modalDoc");
+}
+function verActual(){
+  const d = leerFormulario();
+  if(!d.items.some(i => num(i.alto) > 0 && num(i.ancho) > 0)) return toast("Agregue medidas antes de generar la cotización.", "err");
+  verDocumento(d);
+}
+
+/* ── 13. EXPORTAR EXCEL ──────────────────────────────────────── */
+function cargarScript(src){
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src; s.onload = res; s.onerror = () => rej(new Error("no-carga"));
+    document.head.appendChild(s);
+  });
+}
+async function exportarExcel(){
+  const d = leerFormulario();
+  const t = totalesDe(d);
+  const unidadTxt = d.unidad === "cm" ? "cm" : "pulg.";
+  const cab = ["#","Descripción","Material","Cantidad","Alto (" + unidadTxt + ")","Ancho (" + unidadTxt + ")","Área total ft²","Precio ft² (L)","Total (L)"];
+  const filas = (d.items || []).filter(i => num(i.alto) > 0 && num(i.ancho) > 0).map((i,n) => {
+    const c = calcularLinea(i, d.unidad);
+    return [n+1, i.description || "", i.material || "", c.cantidad, num(i.alto), num(i.ancho), r2(c.area), num(i.precio), c.total];
+  });
+  const encabezado = [
+    [CFG.empresa + " — Cotización"],
+    ["N.°", d.numero || "Sin asignar"],
+    ["Cliente", d.cliente], ["RTN", d.rtn], ["Proyecto", d.proyecto], ["Fecha", d.fecha],
+    []
+  ];
+  const pie = [
+    [], ["", "", "", "", "", "", "", "SUBTOTAL", t.subtotal],
+    ["", "", "", "", "", "", "", "DESCUENTO " + t.pct + "%", -t.descuento],
+    ["", "", "", "", "", "", "", "ISV " + t.isvPct + "%", t.isv],
+    ["", "", "", "", "", "", "", "TOTAL", t.total]
+  ];
+  const matriz = encabezado.concat([cab], filas, pie);
+  const nombre = "Cotizacion_" + (d.numero || d.proyecto || "sin_nombre").replace(/[^\w\-]+/g,"_") + ".xlsx";
+
+  try{
+    if(typeof XLSX === "undefined") await cargarScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    const ws = XLSX.utils.aoa_to_sheet(matriz);
+    ws["!cols"] = [{wch:5},{wch:34},{wch:20},{wch:10},{wch:12},{wch:12},{wch:13},{wch:14},{wch:14}];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, "Cotización");
+    XLSX.writeFile(wb, nombre);
+    toast("Archivo Excel generado.", "ok");
+  }catch(e){
+    // Respaldo sin internet: CSV
+    const csv = matriz.map(f => f.map(c => '"' + String(c ?? "").replace(/"/g,'""') + '"').join(",")).join("\n");
+    const blob = new Blob(["\uFEFF" + csv], { type:"text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = nombre.replace(".xlsx", ".csv");
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast("Sin internet: se generó un archivo CSV que abre en Excel.", "");
+  }
+}
+
+/* ── 14. MODAL DE CONFIGURACIÓN ──────────────────────────────── */
+function abrirConfig(){
+  $("cfgAlerta").className = "alerta";
+  $("cfgUrl").value = CFG.apiUrl;
+  $("cfgUsuario").value = SESION.usuario || "";
+  $("cfgPin").value = "";
+  $("cfgEmpresa").value = CFG.empresa;
+  $("cfgGerente").value = CFG.gerente;
+  $("cfgRtn").value = CFG.rtn;
+  $("cfgTel").value = CFG.telefono;
+  $("cfgCorreo").value = CFG.correo;
+  $("cfgDireccion").value = CFG.direccion;
+  $("cfgIsv").value = CFG.isv;
+  $("cfgValidez").value = CFG.validez;
+  $("cfgAreaMin").value = CFG.areaMin;
+  $("cfgPrefijo").value = CFG.prefijo;
+  $("cfgNotas").value = CFG.notas;
+  pintarMateriales();
+  abrir("modalConfig");
+}
+function pintarMateriales(){
+  $("cfgMateriales").innerHTML = CFG.materiales.map((m,i) =>
+    '<div class="mat-row">' +
+      '<input class="mat-nombre" data-i="' + i + '" value="' + escapeHtml(m.nombre) + '" placeholder="Nombre del material">' +
+      '<input class="mat-precio" data-i="' + i + '" type="number" min="0" step="0.01" value="' + escapeHtml(m.precio) + '" placeholder="Precio ft²">' +
+      '<button class="del action-small" data-mat-del="' + i + '" type="button">✕</button>' +
+    '</div>').join("");
+}
+function guardarConfig(){
+  const mats = [];
+  document.querySelectorAll(".mat-nombre").forEach(inp => {
+    const i = inp.dataset.i;
+    const precio = document.querySelector('.mat-precio[data-i="' + i + '"]');
+    if(inp.value.trim()) mats.push({ nombre:inp.value.trim(), precio:num(precio ? precio.value : 0) });
+  });
+  if(!mats.length){ alertaCfg("Debe existir al menos un material.", "err"); return; }
+  CFG.apiUrl    = $("cfgUrl").value.trim();
+  CFG.empresa   = $("cfgEmpresa").value.trim() || CFG_DEFAULT.empresa;
+  CFG.gerente   = $("cfgGerente").value.trim();
+  CFG.rtn       = $("cfgRtn").value.trim();
+  CFG.telefono  = $("cfgTel").value.trim();
+  CFG.correo    = $("cfgCorreo").value.trim();
+  CFG.direccion = $("cfgDireccion").value.trim();
+  CFG.isv       = num($("cfgIsv").value);
+  CFG.validez   = num($("cfgValidez").value);
+  CFG.areaMin   = num($("cfgAreaMin").value);
+  CFG.prefijo   = $("cfgPrefijo").value.trim() || "COT";
+  CFG.notas     = $("cfgNotas").value;
+  CFG.materiales = mats;
+  guardarConfigLocal();
+  aplicarConfigUI();
+  // Refresca los selectores de material sin perder lo capturado
+  const datos = leerFormulario();
+  pintarFormulario(datos);
+  cerrar("modalConfig");
+  toast("Configuración guardada.", "ok");
+}
+
+/* ── 15. EVENTOS ─────────────────────────────────────────────── */
+function conectarEventos(){
+  $("addItem").onclick    = () => { crearFila(); recalcular(); autoguardar(); };
+  $("clearRows").onclick  = () => {
+    if(!confirm("¿Eliminar todas las líneas del detalle?")) return;
+    $("itemsBody").innerHTML = ""; crearFila(); recalcular(); autoguardar();
+  };
+  $("saveProjectBtn").onclick = guardarProyecto;
+  $("newProjectBtn").onclick  = nuevoProyecto;
+  $("printBtn").onclick       = verActual;
+  $("excelBtn").onclick       = exportarExcel;
+  $("refreshSaved").onclick   = () => { renderLista(); sincronizar(true); };
+  $("btnSync").onclick        = () => sincronizar(false);
+  $("btnConfig").onclick      = abrirConfig;
+  $("btnGuardarCfg").onclick  = guardarConfig;
+  $("btnProbar").onclick      = probarConexion;
+  $("btnLogin").onclick       = iniciarSesion;
+  $("btnLogout").onclick      = cerrarSesion;
+  $("btnImprimir").onclick    = () => window.print();
+  $("btnAddMaterial").onclick = () => { CFG.materiales.push({ nombre:"", precio:0 }); pintarMateriales(); };
+
+  $("cfgMateriales").addEventListener("click", e => {
+    const b = e.target.closest("[data-mat-del]");
+    if(!b) return;
+    CFG.materiales.splice(Number(b.dataset.matDel), 1);
+    if(!CFG.materiales.length) CFG.materiales.push({ nombre:"", precio:0 });
+    pintarMateriales();
+  });
+
+  ["cliente","rtn","telefono","proyecto","fecha","validez","estado","notas"].forEach(id =>
+    $(id).addEventListener("input", autoguardar));
+  $("rtn").addEventListener("input", validarRTN);
+  $("estado").addEventListener("change", autoguardar);
+  $("discountPercent").addEventListener("input", () => { recalcular(); autoguardar(); });
+  $("isvPercent").addEventListener("change", () => { recalcular(); autoguardar(); });
+  document.querySelectorAll('input[name="unidad"]').forEach(r =>
+    r.addEventListener("change", () => { recalcular(); autoguardar(); }));
+  $("buscar").addEventListener("input", renderLista);
+  $("filtroEstado").addEventListener("change", renderLista);
+
+  $("savedProjectsBody").addEventListener("click", e => {
+    const b = e.target.closest("[data-acc]");
+    if(!b) return;
+    const id = b.dataset.id;
+    const p = PROYECTOS.find(x => x.id === id);
+    if(b.dataset.acc === "ver" && p) verDocumento(p);
+    if(b.dataset.acc === "edit") editarProyecto(id);
+    if(b.dataset.acc === "dup")  duplicarProyecto(id);
+    if(b.dataset.acc === "del")  eliminarProyecto(id);
+  });
+
+  document.querySelectorAll("[data-close]").forEach(b =>
+    b.onclick = () => cerrar(b.dataset.close));
+  document.querySelectorAll(".modal").forEach(m =>
+    m.addEventListener("click", e => { if(e.target === m) m.classList.remove("open"); }));
+  document.addEventListener("keydown", e => {
+    if(e.key === "Escape") document.querySelectorAll(".modal.open").forEach(m => m.classList.remove("open"));
+    if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s"){ e.preventDefault(); guardarProyecto(); }
+  });
+
+  window.addEventListener("online",  () => { toast("Conexión restablecida. Sincronizando...", "ok"); sincronizar(true); });
+  window.addEventListener("offline", () => toast("Sin conexión. Los cambios se guardan en el dispositivo.", ""));
+}
+
+/* ── 16. ARRANQUE ────────────────────────────────────────────── */
+function iniciar(){
+  cargarConfig();
+  cargarProyectosLocales();
+  conectarEventos();
+
+  let borrador = null;
+  try{ borrador = JSON.parse(localStorage.getItem(LS.borrador) || "null"); }catch(e){}
+  pintarFormulario(borrador || { fecha:todayISO(), validez:CFG.validez, isv:CFG.isv, notas:CFG.notas, items:[{}] });
+
+  renderLista();
+  $("saveStatus").textContent = "Autoguardado activado";
+
+  if(CFG.apiUrl && SESION.token) sincronizar(true);
+
+  if("serviceWorker" in navigator){
+    window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+  }
+}
+document.addEventListener("DOMContentLoaded", iniciar);
+</script>
+</body>
+</html>
