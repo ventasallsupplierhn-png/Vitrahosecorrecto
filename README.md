@@ -1,6 +1,7 @@
-# Vitra House · Sistema de Cotizaciones v7.0.0
+# Vitra House · Sistema de Cotizaciones y Materiales v8.0.1
 
-Aplicación web para el cálculo de presupuestos de vidriería y PVC.
+Aplicación web con dos módulos unidos: **cotización al cliente** y **cálculo de
+materiales para ventanas de PVC**, con acceso por contraseña y cuatro usuarios.
 Funciona en computadora y celular, **sin conexión**, y opcionalmente sincroniza
 con Google Sheets a través de Google Apps Script.
 
@@ -27,6 +28,55 @@ con Google Sheets a través de Google Apps Script.
 > el logo dejará de aparecer.
 
 ---
+
+## 1b. Acceso, usuarios y roles
+
+Al abrir, la aplicación pide usuario y contraseña. Los cuatro usuarios se definen
+en el bloque `AJUSTES_FABRICA` de `index.html`:
+
+```js
+usuarios: [
+  { usuario:"admin",   pin:"1234", nombre:"Administrador", rol:"admin"    },
+  { usuario:"ventas1", pin:"1111", nombre:"Ventas 1",      rol:"operador" },
+  { usuario:"ventas2", pin:"2222", nombre:"Ventas 2",      rol:"operador" },
+  { usuario:"taller",  pin:"3333", nombre:"Taller",        rol:"operador" }
+]
+```
+
+| | Administrador | Operador (3 usuarios) |
+|---|---|---|
+| Crear y editar cotizaciones | Sí | Sí |
+| Calcular materiales de PVC | Sí | Sí |
+| Imprimir / PDF / Excel | Sí | Sí |
+| Enviar por WhatsApp o correo | Sí | Sí |
+| Pestaña Administración | Sí | **No** |
+| Ver precios y costos de materiales | Sí | Sí |
+| Editar precios del catálogo | Sí | **No** |
+| Configuración de empresa y servidor | Sí | **No** |
+| Eliminar proyectos | Sí | **No** |
+
+Cambie las contraseñas antes de publicar. Si usa servidor, las contraseñas reales
+son las de la hoja **USUARIOS**; la lista del archivo funciona como respaldo
+cuando no hay internet.
+
+> El repositorio de GitHub Pages es público: quien revise el código puede leer las
+> contraseñas del archivo. Sirven para separar funciones entre el personal, no
+> como seguridad frente a terceros. La restricción firme es la del servidor.
+
+## 1c. Módulos
+
+- **🧾 Cotización** — datos del cliente, detalle por área (alto × ancho ÷ 144),
+  cantidad, descuento, ISV, condiciones, monto en letras y cotización imprimible.
+- **🪟 Materiales PVC** — ventanas del proyecto, perfiles, felpa, vinil, vidrio,
+  tela mosquitera y herrajes; plan de cortes por lance, sobrantes y consolidado
+  de fabricación. Para el administrador muestra además el costo de materiales
+  frente al total cotizado y el margen.
+- **🗂 Proyectos** — buscador, filtro por estado, ver, editar, duplicar, eliminar.
+- **⚙ Administración** — catálogo de materiales y precios, parámetros de cálculo
+  (lance, moneda, decimales), datos de empresa, servidor y usuarios.
+
+Ambos módulos comparten el mismo proyecto: al guardar, se guardan juntos la
+cotización y el cálculo de materiales.
 
 ## 2. Publicar en GitHub Pages
 
